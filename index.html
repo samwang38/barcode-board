@@ -7,17 +7,21 @@
 <title>條碼板編輯器</title>
 <style>
 :root {
-  --ink: #192623;
-  --muted: #53635e;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
   --paper: #ffffff;
-  --surface: #f2f5f3;
-  --line: #d8e0dc;
+  --surface: #f5f5f7;
+  --line: #e0e0e5;
   --accent: #145c4b;
   --accent-dark: #0b4a3b;
-  --accent-pale: #e7f3ed;
+  --accent-pale: #e8f3ee;
+  --accent-ring: #145c4b38;
   --warning: #784017;
-  --font: "Avenir Next", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --header-h: 85px;
+  --shadow-card: 0 1px 2px #0000000a, 0 4px 18px #0000000a;
   --paper-font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -295,6 +299,98 @@ h1, h2, h3, p { margin: 0; }
   .preview-actions { gap: 4px; }
   .preview-actions .button { padding-inline: 8px; }
   .settings-fields { padding-inline: 15px; gap: 11px 10px; }
+}
+
+/* ── 介面細節（apple-design + emil-design-eng）──
+   只調整螢幕上的操作介面；.paper 內的列印版面維持原樣，確保列印與 PDF 輸出不變。 */
+body { font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.app-title h1, .editor-heading h2, .preview-header h2, .settings-header h2 { letter-spacing: 0; font-weight: 700; }
+.app-title p, .preview-header p { font-variant-numeric: tabular-nums; }
+
+/* 頂部工具列：半透明材質，捲動時內容從下方穿過（僅桌面寬度固定） */
+.app-header { border-bottom-color: #0000001a; }
+@media (min-width: 651px) {
+  .app-header {
+    position: sticky; top: 0; z-index: 20;
+    background: #ffffffc7; -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  }
+  .editor { top: calc(var(--header-h) + 18px); max-height: calc(100dvh - var(--header-h) - 36px); }
+}
+.brand-icon { border-radius: 11px; box-shadow: inset 0 1px 0 #ffffff2e, 0 1px 2px #0b4a3b40; }
+
+/* 按鈕：按下即回饋，只轉場必要屬性 */
+.button {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out);
+}
+.button:not(:disabled):active { transform: scale(0.97); }
+.button-primary { box-shadow: inset 0 1px 0 #ffffff24, 0 1px 2px #0b4a3b33; }
+.button-outline { border-color: #d2d2d7; }
+.button-outline:hover:not(:disabled) { border-color: #9cc3b4; }
+.button-quiet:hover { color: var(--accent-dark); }
+.button-danger:hover { color: #8f2427; }
+
+/* 卡片與輸入框 */
+.editor { border-color: #0000000f; border-radius: 16px; box-shadow: var(--shadow-card); }
+.field > label { font-weight: 600; }
+.field input, .field select {
+  background: #fff; border-color: #d2d2d7; border-radius: 9px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-ring); }
+.field input[aria-invalid="true"], .field input[aria-invalid="true"]:focus { border-color: #ae6048; box-shadow: 0 0 0 4px #ae604826; }
+.sidebar-barcode { border-color: var(--line); border-radius: 10px; background: #fff; }
+.position-controls input, .position-controls select { border-radius: 8px; }
+
+/* 分段控制（自動排列／自由排版） */
+.layout-mode { border: 0; padding: 2px; border-radius: 9px; background: #7676801f; }
+.layout-mode .button { border-radius: 7px; color: var(--ink); font-weight: 600; }
+.layout-mode .button[aria-pressed="true"] { box-shadow: 0 3px 8px #0000001f, 0 0 0 .5px #0000000a; }
+.layout-mode .button:not([aria-pressed="true"]):hover { background: #ffffff80; }
+
+/* 預覽區：中性灰底，讓白紙成為焦點 */
+.stage {
+  border-color: #0000000f; border-radius: 14px; background-color: #ebebef;
+  background-image: radial-gradient(#d2d2d7 1px, transparent 1px);
+}
+#pages .paper { box-shadow: 0 1px 2px #0000000f, 0 8px 28px #0000001a; }
+.preflight { border-radius: 10px; }
+
+/* 拖曳中的標籤 */
+.drag-ghost { border-radius: 9px; box-shadow: 0 8px 24px #0b2a2140; font-weight: 600; }
+
+/* 提示訊息：深色半透明材質，從下方淡入 */
+.notice {
+  background: #1d1d1fe0; -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  border-radius: 12px; padding: 11px 16px; box-shadow: 0 8px 28px #00000033;
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+@starting-style { .notice { opacity: 0; transform: translateY(10px); } }
+
+/* 版面設定對話框：置中進場，關閉比開啟快 */
+.settings-dialog {
+  border-color: #0000001a; border-radius: 18px; box-shadow: 0 24px 80px #00000038, 0 2px 8px #0000001a;
+  transition: opacity 140ms ease, transform 140ms ease, overlay 140ms allow-discrete, display 140ms allow-discrete;
+}
+.settings-dialog:not([open]) { opacity: 0; transform: scale(0.97); }
+.settings-dialog[open] { opacity: 1; transform: none; transition-duration: 220ms; transition-timing-function: var(--ease-out); }
+@starting-style { .settings-dialog[open] { opacity: 0; transform: translateY(8px) scale(0.97); } }
+.settings-dialog::backdrop { background: #0000004d; transition: opacity 220ms ease; }
+@starting-style { .settings-dialog[open]::backdrop { opacity: 0; } }
+.settings-header, .settings-actions { border-color: var(--line); }
+
+/* 無障礙：減少動態、減少透明度、提高對比 */
+@media (prefers-reduced-motion: reduce) {
+  .button:not(:disabled):active { transform: none; }
+  .notice, .settings-dialog { transform: none !important; }
+  @starting-style { .notice { transform: none; } }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-header { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .notice { background: #1d1d1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: #48484d; --line: #8e8e93; }
+  .button-outline, .field input, .field select { border-color: #6e6e73; }
 }
 
 </style>
