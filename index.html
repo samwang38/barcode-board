@@ -116,16 +116,32 @@ h1, h2, h3, p { margin: 0; }
 #pages { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; width: max-content; margin-inline: auto; }
 #pages .paper { zoom: var(--scale); box-shadow: 0 6px 26px #0000001a, 0 0 0 1px #0000000f; }
 .paper {
-  position: relative; flex: none; width: var(--paper-width, 297mm); height: var(--paper-height, 210mm); padding: var(--paper-margin, 8mm); color: #161616;
+  --heading-background: #ededed;
+  --heading-ink: #000;
+  --heading-justify: center;
+  --heading-alignment: center;
+  --group-font-size: 3.65mm;
+  --label-font-size: 3.15mm;
+  --item-divider-color: #adadad;
+  --item-divider-width: .18mm;
+  position: relative; flex: none; width: var(--paper-width, 297mm); height: var(--paper-height, 210mm); padding: var(--paper-margin, 8mm); color: #000;
   background: #fff; font-family: var(--paper-font); font-weight: 500;
   print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
+.paper[data-heading-tone="white"] { --heading-background: #fff; }
+.paper[data-heading-tone="black"] { --heading-background: #000; --heading-ink: #fff; }
+.paper[data-heading-align="left"] { --heading-justify: flex-start; --heading-alignment: left; }
+.paper[data-heading-align="right"] { --heading-justify: flex-end; --heading-alignment: right; }
+.paper[data-text-size="small"] { --group-font-size: 3.3mm; --label-font-size: 2.85mm; }
+.paper[data-text-size="large"] { --group-font-size: 4.1mm; --label-font-size: 3.4mm; }
+.paper[data-divider="light"] { --item-divider-color: #dcdcdc; }
+.paper[data-divider="none"] { --item-divider-width: 0mm; }
 .paper-title {
   display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
   height: 11mm; padding-top: .75mm; white-space: nowrap;
 }
-.paper-title h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 5.6mm; font-weight: 700; line-height: 1.3; letter-spacing: .05em; }
-.paper-title p { font-size: 3mm; font-weight: 500; color: #373737; font-variant-numeric: tabular-nums; }
+.paper-title h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 5.6mm; font-weight: var(--print-weight, 800); line-height: 1.3; letter-spacing: .05em; }
+.paper-title p { font-size: 3mm; font-weight: var(--print-code-weight, 700); font-variant-numeric: tabular-nums; }
 .paper-band {
   display: grid; grid-template-columns: repeat(var(--paper-columns, 5), minmax(0, 1fr)); gap: 3mm; align-items: start;
 }
@@ -133,27 +149,28 @@ h1, h2, h3, p { margin: 0; }
 .board-group { min-width: 0; }
 .board-group-heading {
   position: relative; display: flex; align-items: center; min-width: 0; width: 100%; height: 8mm;
-  background: #eceeec; border-top: .35mm solid #252525; border-bottom: .18mm solid #cdcecd;
-  padding: 0 2.5mm; color: #191919;
+  justify-content: var(--heading-justify); text-align: var(--heading-alignment);
+  background: var(--heading-background); border-top: .35mm solid #000; border-bottom: .18mm solid #909090;
+  padding: 0 2.5mm; color: var(--heading-ink);
 }
 .board-group-heading .fit-text {
-  min-width: 0; max-height: 5.4mm; font-size: 3.65mm; font-weight: 700; line-height: 5.4mm;
+  min-width: 0; max-height: 5.4mm; font-size: var(--group-font-size); font-weight: var(--print-weight, 800); line-height: 5.4mm;
 }
 .board-items { display: grid; gap: 0 3mm; grid-auto-rows: var(--card-height, 20mm); }
 .board-item {
   position: relative; display: grid; min-width: 0; grid-template-rows: 7.1mm var(--bar-height, 9mm) 3.3mm;
   justify-items: center; align-items: center; min-height: 0; height: var(--card-height, 20mm);
-  padding: .4mm 2mm 0; border-bottom: .18mm solid #dcdedc; background: #fff;
+  padding: .4mm 2mm 0; border-bottom: var(--item-divider-width) solid var(--item-divider-color); background: #fff;
 }
 .board-item .fit-text {
-  max-height: 7.14mm; min-width: 0; max-width: 100%; padding-block: .27mm; line-height: 3.3mm; font-size: 3.15mm;
-  font-weight: 650; text-align: center;
+  max-height: 7.14mm; min-width: 0; max-width: 100%; padding-block: .27mm; line-height: 3.3mm; font-size: var(--label-font-size);
+  font-weight: var(--print-weight, 800); text-align: center;
 }
 .fit-text { overflow: hidden; overflow-wrap: anywhere; }
 .bars { display: block; flex: none; }
 .board-value {
-  max-width: 100%; font: 2.7mm/3.3mm var(--mono); letter-spacing: .025em;
-  color: #222; white-space: pre; overflow: hidden;
+  max-width: 100%; font: var(--print-code-weight, 700) 2.7mm/3.3mm var(--mono); letter-spacing: .025em;
+  white-space: pre; overflow: hidden;
 }
 .item-warning { font-size: 2.9mm; color: var(--warning); }
 .board-select {
@@ -161,7 +178,8 @@ h1, h2, h3, p { margin: 0; }
   border: 0; background: transparent; line-height: 1;
 }
 .board-select:focus-visible { outline-offset: -2px; }
-.board-group-heading.has-controls { padding-left: 7.5mm; }
+.board-group-heading.has-controls { padding-inline: 7.5mm; }
+.paper:is([data-heading-align="left"], [data-heading-align="right"]) .board-group-heading.has-controls { padding-right: 2.5mm; }
 .board-item.has-controls .fit-text { max-width: calc(100% - 8mm); }
 .drag-handle {
   position: absolute; z-index: 2; top: .85mm; left: .7mm; width: 5.8mm; height: 5.8mm; display: grid;
@@ -173,13 +191,16 @@ h1, h2, h3, p { margin: 0; }
   content: ""; width: 9px; height: 13px; background-image: radial-gradient(currentColor 1px, transparent 1.2px);
   background-size: 4px 4px; background-position: center;
 }
-.drag-handle:hover, .drag-handle:focus-visible { background: #fff; border-color: #a9cdf5; }
+.board-group-heading .drag-handle { color: inherit; }
+.drag-handle:hover, .drag-handle:focus-visible,
+.board-group-heading .drag-handle:hover, .board-group-heading .drag-handle:focus-visible { color: var(--ink); background: #fff; border-color: #a9cdf5; }
 .board-item .drag-handle { opacity: .38; }
 .board-item:hover .drag-handle, .board-item .drag-handle:focus-visible { opacity: 1; }
-.board-item.has-controls:hover, .board-group-heading.has-controls:hover { background: #f2f7fd; }
-.board-item.is-selected, .board-group-heading.is-selected {
-  box-shadow: inset 0 0 0 1.5px #0071e3; background: #e8f1fc;
+.board-item.has-controls:hover { background: #f2f7fd; }
+.board-item.is-selected {
+  box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-pale);
 }
+.board-group-heading.has-controls:hover, .board-group-heading.is-selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 .board-item.is-selected .drag-handle { opacity: 1; }
 .board-empty, .paper-empty { color: #6e6e73; font-size: 3mm; padding: 2.5mm; }
 .paper-empty { border: 1px dashed #c7c7cc; }
@@ -291,6 +312,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .settings-fields .field { margin-top: 0; }
 .settings-fields .wide { grid-column: 1 / -1; }
+.appearance-settings {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px;
+  min-width: 0; margin: 3px 0 0; padding: 11px 0 0; border: 0; border-top: 1px solid var(--line);
+}
+.appearance-settings legend { padding: 0 8px 0 0; color: var(--ink); font-size: 15px; font-weight: 750; }
 .settings-actions { padding: 12px 21px 15px; border-top: 1px solid var(--line); }
 @media (max-width: 650px) {
   .editor { max-height: none; }
@@ -301,8 +327,7 @@ h1, h2, h3, p { margin: 0; }
   .settings-fields { padding-inline: 15px; gap: 11px 10px; }
 }
 
-/* ── 介面細節（apple-design + emil-design-eng）──
-   只調整螢幕上的操作介面；.paper 內的列印版面維持原樣，確保列印與 PDF 輸出不變。 */
+/* 既有操作介面細節 */
 body { font-weight: 400; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .app-title h1, .editor-heading h2, .preview-header h2, .settings-header h2 { letter-spacing: 0; font-weight: 700; }
 .app-title p, .preview-header p { font-variant-numeric: tabular-nums; }
@@ -893,15 +918,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   function rectangle(doc, color, { x, y, width, height }) {
     if (width <= 0 || height <= 0) return;
-    doc.setFillColor(color);
+    const channels = color.match(/[\d.]+/g).map(Number);
+    if (channels[3] === 0) return;
+    doc.setFillColor(...channels.slice(0, 3));
     doc.rect(x, y, width, height, "F");
+  }
+
+  function bottomRule(doc, style, box) {
+    const height = parseFloat(style.borderBottomWidth) * mmPerPixel;
+    rectangle(doc, style.borderBottomColor, { ...box, y: box.y + box.height - height, height });
   }
 
   function barcode(doc, node, origin) {
     const box = paperBox(node, origin);
     const path = node.querySelector("path").getAttribute("d");
     const module = box.width / node.viewBox.baseVal.width;
-    rectangle(doc, "#ffffff", box);
+    rectangle(doc, "rgb(255, 255, 255)", box);
     doc.setFillColor("#000000");
     for (const [, offset, count] of path.matchAll(/M(\d+) 0h(\d+)v[\d.]+h-\d+Z/g)) {
       doc.rect(box.x + Number(offset) * module, box.y, Number(count) * module, box.height, "F");
@@ -971,21 +1003,21 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const origin = paper.getBoundingClientRect();
     for (const heading of paper.querySelectorAll(".board-group-heading")) {
       const box = paperBox(heading, origin);
-      rectangle(doc, "#eceeec", box);
-      rectangle(doc, "#252525", { ...box, height: .32 });
-      rectangle(doc, "#cdcecd", { ...box, y: box.y + box.height - .18, height: .18 });
+      const style = getComputedStyle(heading);
+      rectangle(doc, style.backgroundColor, box);
+      rectangle(doc, style.borderTopColor, { ...box, height: parseFloat(style.borderTopWidth) * mmPerPixel });
+      bottomRule(doc, style, box);
     }
     for (const card of paper.querySelectorAll(".board-item")) {
-      const box = paperBox(card, origin);
-      rectangle(doc, "#dcdedc", { ...box, y: box.y + box.height - .18, height: .18 });
+      bottomRule(doc, getComputedStyle(card), paperBox(card, origin));
     }
     for (const node of paper.querySelectorAll(".bars")) barcode(doc, node, origin);
     for (const label of paper.querySelectorAll(".paper-title h3, .paper-title p, .fit-text")) labelImage(doc, label, origin);
-    doc.setFont("courier", "normal");
-    doc.setTextColor("#222222");
+    doc.setTextColor("#000000");
     for (const value of paper.querySelectorAll(".board-value")) {
       const box = paperBox(value, origin);
       const style = getComputedStyle(value);
+      doc.setFont("courier", Number(style.fontWeight) >= 600 ? "bold" : "normal");
       doc.setFontSize(parseFloat(style.fontSize) * .75);
       doc.text(value.textContent, box.x + box.width / 2, box.y + box.height / 2, {
         align: "center", baseline: "middle"
@@ -1032,6 +1064,13 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   const maxColumns = 8;
   const maxFreePages = 100;
   const paperPresets = { A5: [148, 210], A4: [210, 297], A3: [297, 420], A6: [105, 148], Letter: [215.9, 279.4] };
+  const appearanceFields = [
+    { key: "weight", label: "文字粗細", preset: "800", options: [["600", "標準"], ["800", "加粗"], ["900", "特粗"]] },
+    { key: "textSize", label: "分類與品名字級", preset: "medium", options: [["small", "小"], ["medium", "中"], ["large", "大"]] },
+    { key: "headingAlign", label: "分類標題對齊", preset: "center", options: [["left", "靠左"], ["center", "置中"], ["right", "靠右"]] },
+    { key: "headingTone", label: "分類標題底色", preset: "gray", options: [["white", "白底黑字"], ["gray", "淺灰底黑字"], ["black", "黑底白字"]] },
+    { key: "divider", label: "項目分隔線", preset: "dark", options: [["dark", "深灰"], ["light", "淺灰"], ["none", "隱藏"]] }
+  ];
   const defaults = {
     paper: "A4", direction: "landscape", width: 297, height: 210, margin: 8, columns: 5,
     module: .33, barHeight: 9, mode: "auto", snap: true, showTitle: true, title: "門市條碼板", pageCount: 1
@@ -1082,6 +1121,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     const paper = Object.hasOwn(paperPresets, raw.paper) || raw.paper === "custom" ? raw.paper : defaults.paper;
     const direction = raw.direction === "portrait" ? "portrait" : "landscape";
     const dimensions = paperPresets[paper];
+    const appearance = Object.fromEntries(appearanceFields.map(({ key, preset, options }) => {
+      const choice = raw.appearance?.[key];
+      return [key, options.some(([value]) => value === choice) ? choice : preset];
+    }));
     return {
       paper, direction,
       width: dimensions ? dimensions[direction === "portrait" ? 0 : 1] : settingNumber(raw.width, defaults.width, 80, 600, 1),
@@ -1094,7 +1137,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       snap: raw.snap !== false,
       showTitle: raw.showTitle !== false,
       title: typeof raw.title === "string" ? raw.title.trim().slice(0, 60) || defaults.title : defaults.title,
-      pageCount: settingNumber(raw.pageCount, 1, 1, maxFreePages)
+      pageCount: settingNumber(raw.pageCount, 1, 1, maxFreePages),
+      appearance
     };
   }
 
@@ -1395,6 +1439,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
   function createPaper(index, pagesCount, count) {
     const paper = element("article", "paper");
+    const { weight, textSize, headingAlign, headingTone, divider } = state.settings.appearance;
+    Object.assign(paper.dataset, { textSize, headingAlign, headingTone, divider });
+    paper.style.setProperty("--print-weight", weight);
+    paper.style.setProperty("--print-code-weight", Math.max(500, Number(weight) - 100));
     paper.dataset.page = index;
     paper.setAttribute("aria-label", `第 ${index + 1} 張條碼板`);
     if (state.settings.showTitle) {
@@ -1761,6 +1809,11 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     titleField.classList.add("wide");
     const barWidth = numberInput(settings.module, .25, .6, .01);
     const barHeight = numberInput(settings.barHeight, 6, 16, .1);
+    const appearance = element("fieldset", "appearance-settings wide");
+    appearance.append(element("legend", "", "印刷樣式"));
+    for (const { key, label, options } of appearanceFields) {
+      appearance.append(field(label, `appearance-${key}`, optionList(options, settings.appearance[key])));
+    }
     fields.replaceChildren(
       field("紙張", "settings-paper", paper),
       field("方向", "settings-direction", direction),
@@ -1770,7 +1823,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       field("自動排列欄數", "settings-columns", numberInput(settings.columns, 1, maxColumns, 1)),
       field("條碼模組寬（mm）", "settings-module", barWidth),
       field("條碼高度（mm）", "settings-bar-height", barHeight),
-      showLabel, titleField
+      showLabel, titleField, appearance
     );
     const refresh = () => {
       const custom = paper.value === "custom";
@@ -1803,7 +1856,8 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
       module: byId("settings-module").valueAsNumber,
       barHeight: byId("settings-bar-height").valueAsNumber,
       showTitle: byId("settings-show-title").checked,
-      title: byId("settings-title-input").value
+      title: byId("settings-title-input").value,
+      appearance: Object.fromEntries(appearanceFields.map(({ key }) => [key, byId(`appearance-${key}`).value]))
     });
     resizeStoredLayout(previous, settings);
     state.settings = settings;
@@ -2339,7 +2393,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
   });
   byId("close-settings").addEventListener("click", () => byId("settings-dialog").close());
   byId("reset-settings").addEventListener("click", () => {
-    settingsForm({ ...defaults, mode: state.settings.mode, title: state.settings.title, showTitle: state.settings.showTitle });
+    settingsForm({
+      ...defaults, mode: state.settings.mode, title: state.settings.title,
+      showTitle: state.settings.showTitle, appearance: state.settings.appearance
+    });
     byId("settings-paper").focus();
   });
   byId("settings-form").addEventListener("submit", applySettings);
